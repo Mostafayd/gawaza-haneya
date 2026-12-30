@@ -593,6 +593,16 @@ footer a{color:var(--ivory)}
   var DATE='2027-01-23T20:00:00+02:00';
   var GROUP='https://chat.whatsapp.com/CQFhDG3NogB8QpcoHqeP6R?s=cl&p=a&iam=2';
   var WA='201280766667';
+  var SHEET_URL='https://script.google.com/macros/s/AKfycbyeWKxMCpuqLPhyLTL-E0UiJE802-OXFTtd2pJQaKm94esEPm-jocfDlFDHudzcupitjw/exec';
+  var RID='';try{RID=localStorage.getItem('gh_rid')||''}catch(e){}
+  if(!RID){RID=Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{localStorage.setItem('gh_rid',RID)}catch(e){}}
+  function save(f,tries){
+    tries=tries||0;if(!SHEET_URL||SHEET_URL.indexOf('http')!==0)return;
+    var b=new URLSearchParams();b.append('id',RID);for(var k in f)b.append(k,f[k]);
+    var body=b.toString();
+    try{if(navigator.sendBeacon&&navigator.sendBeacon(SHEET_URL,new Blob([body],{type:'application/x-www-form-urlencoded'})))return}catch(e){}
+    fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).catch(function(){if(tries<2)setTimeout(function(){save(f,tries+1)},1500)});
+  }
 
   var $=function(i){return document.getElementById(i)};
   var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -615,14 +625,14 @@ footer a{color:var(--ivory)}
     if($('n').value.trim().length<2){er.textContent='اكتبي اسمك من فضلك.';$('n').focus();return}
     if($('p').value.replace(/\D/g,'').length<8){er.textContent='رقم الواتساب مش مظبوط، راجعيه من فضلك.';$('p').focus();return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('e').value.trim())){er.textContent='الإيميل مش مظبوط، راجعيه من فضلك.';$('e').focus();return}
-    er.textContent='';show('s1');
+    er.textContent='';save({n:$('n').value.trim(),p:$('p').value.trim(),e:$('e').value.trim()});show('s1');
   });
   $('commit').addEventListener('change',function(){$('go1').disabled=!this.checked});
-  $('go1').addEventListener('click',function(){if($('commit').checked){show('s2');try{if(window.fbq)fbq('track','CompleteRegistration')}catch(e){}}});
-  all('[data-w]').forEach(function(b){b.addEventListener('click',function(){choice=b.dataset.w;try{if(window.fbq&&choice==='مهتمة بالورشة')fbq('track','Lead',{content_name:'ورشة جوازة هنية'})}catch(e){}show('s4');all('.cd').forEach(function(){});$('mcta').classList.add('hidden')})});
-  $('paid').addEventListener('click',function(){this.href=msg('دفعت للمميزات الحصرية، وده الإيصال.\nأسئلتي: '+$('q').value)});
-  $('wsBook').addEventListener('click',function(){this.href='https://wa.me/'+WA+'?text='+encodeURIComponent('أهلاً كوتش فاطمة، عايزة أحجز في ورشة «جوازة هنية» بسعر الحجز المبكر.');try{if(window.fbq)fbq('track','InitiateCheckout',{content_name:'ورشة جوازة هنية'})}catch(e){}});
-  $('free').addEventListener('click',function(){this.href=GROUP||msg('حجزت في محاضرة أونلاين «جوازة هنية» وعايزة لينك الجروب.')});
+  $('go1').addEventListener('click',function(){if($('commit').checked){save({commit:'ملتزمة'});show('s2');try{if(window.fbq)fbq('track','CompleteRegistration')}catch(e){}}});
+  all('[data-w]').forEach(function(b){b.addEventListener('click',function(){choice=b.dataset.w;save({w:choice});try{if(window.fbq&&choice==='مهتمة بالورشة')fbq('track','Lead',{content_name:'ورشة جوازة هنية'})}catch(e){}show('s4');all('.cd').forEach(function(){});$('mcta').classList.add('hidden')})});
+  $('paid').addEventListener('click',function(){save({pay:'قالت إنها دفعت وهتبعت الإيصال',q:$('q').value.trim()});this.href=msg('دفعت للمميزات الحصرية، وده الإيصال.\nأسئلتي: '+$('q').value)});
+  $('wsBook').addEventListener('click',function(){save({w:'ضغطت حجز الورشة'});this.href='https://wa.me/'+WA+'?text='+encodeURIComponent('أهلاً كوتش فاطمة، عايزة أحجز في ورشة «جوازة هنية» بسعر الحجز المبكر.');try{if(window.fbq)fbq('track','InitiateCheckout',{content_name:'ورشة جوازة هنية'})}catch(e){}});
+  $('free').addEventListener('click',function(){save({pay:'اكتفت بالمجاني',q:$('q').value.trim()});this.href=GROUP||msg('حجزت في محاضرة أونلاين «جوازة هنية» وعايزة لينك الجروب.')});
 })();
 </script>
 </body>
